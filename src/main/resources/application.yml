@@ -91,7 +91,7 @@ demo:
 logging:
   level:
     root: info
-    org.example.demo: debug
+    demo: debug
     org.springframework.quartz: info
     org.hibernate.SQL: debug
   pattern:
