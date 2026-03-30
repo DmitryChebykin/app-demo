@@ -1,0 +1,47 @@
+# =============================================================================
+# DOCKER-COMPOSE ДЛЯ DEMO APPLICATION
+# =============================================================================
+# Запуск: docker-compose up -d
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # -----------------------------------------------------------------------------
+  # PostgreSQL - база данных для приложения
+  # -----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: demo-postgres
+    environment:
+      POSTGRES_DB: demo_db
+      POSTGRES_USER: demo_user
+      POSTGRES_PASSWORD: demo_password
+    ports:
+      - "5432:5432"
+    volumes:
+      # Персистентное хранение данных
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U demo_user -d demo_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - demo-network
+    restart: unless-stopped
+
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  postgres_data:
+    driver: local
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
+networks:
+  demo-network:
+    driver: bridge

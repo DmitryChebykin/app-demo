@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: demo-application
+
+  # Конфигурация базы данных PostgreSQL
+  datasource:
+    url: jdbc:postgresql://localhost:5432/demo_db
+    username: demo_user
+    password: demo_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+
+  # JPA/Hibernate конфигурация
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  # Конфигурация Flyway миграций
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+  # Конфигурация Quartz Scheduler с поддержкой кластеризации
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+       initialize-schema: never
+    properties:
+        # Настройки планировщика
+        org.quartz.scheduler.instanceName: DemoScheduler
+        org.quartz.scheduler.makeSchedulerJobDaemon: true
+
+        # Настройки хранилища
+        org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+        org.quartz.jobStore.tablePrefix: QRTZ_
+        org.quartz.jobStore.isClustered: true
+        org.quartz.jobStore.clusterCheckinInterval: 20000
+        org.quartz.jobStore.acquireTriggersWithinLock: true
+        org.quartz.jobStore.maxMisfiresToHandleAtATime: 5
+        org.quartz.jobStore.useProperties: false
+
+        # Настройки пула потоков
+        org.quartz.threadPool.class: org.quartz.simpl.SimpleThreadPool
+        org.quartz.threadPool.threadCount: 5
+        org.quartz.threadPool.threadPriority: 5
+        org.quartz.threadPool.threadsInheritContextClassLoaderOfInitializingThread: true
+
+
+# Настраиваемый порт сервера (по умолчанию 8080)
+server:
+  port: 8080
+
+# =============================================================================
+# КОНФИГУРАЦИЯ ПРИЛОЖЕНИЯ
+# =============================================================================
+demo:
+  # Настройки демо-передачи (эмуляция без реальных файлов)
+  transfer:
+    # Минимальная продолжительность симуляции (секунды)
+    min-duration-seconds: 5
+    # Максимальная продолжительность симуляции (секунды)
+    max-duration-seconds: 45
+    # Вероятность успеха (0.0 - 1.0)
+    success-probability: 0.8
+
+  # Настройки batch-создания запросов
+  batch:
+    # Максимальный размер batch
+    max-size: 200
+
+  # Настройки планировщика
+  scheduler:
+    # Интервал обработки запросов (миллисекунды)
+    request-processing-interval-ms: 10000
+    # Интервал мониторинга лимитов (миллисекунды)
+    limit-monitoring-interval-ms: 60000
+
+# =============================================================================
+# КОНФИГУРАЦИЯ ЛОГИРОВАНИЯ
+# =============================================================================
+logging:
+  level:
+    root: info
+    org.example.demo: debug
+    org.springframework.quartz: info
+    org.hibernate.SQL: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{requestId}] %-5level %logger{36} - %msg%n"

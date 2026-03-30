@@ -1,0 +1,3 @@
+# Test configuration for Spring Boot
+# Disable auto-configured test database - use Testcontainers instead
+spring.test.database.replace=none
